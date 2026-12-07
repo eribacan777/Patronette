@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'readable_width.dart';
 import '../data/profile_store.dart';
 import 'avatar.dart';
 import 'community.dart';
@@ -136,94 +137,97 @@ class _PostScreenState extends State<PostScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text('Postarea lui ${_post.author.displayName}')),
-        body: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: [
-                  PostCard(
-                    post: _post,
-                    api: widget.session.api,
-                    loggedIn: widget.session.loggedIn,
-                    isMine: widget.session.user?.id == _post.author.id,
-                    onAction: _onAction,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child:
-                        Text('Comentarii', style: theme.textTheme.titleMedium),
-                  ),
-                  if (_error != null)
-                    ListTile(
-                      title: Text(_error!),
-                      trailing: TextButton(
-                          onPressed: _load, child: const Text('Reîncearcă')),
-                    )
-                  else if (_comments == null)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (_comments!.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('Niciun comentariu încă. Scrie tu primul!'),
-                    )
-                  else
-                    for (final c in _comments!)
-                      ListTile(
-                        leading: GestureDetector(
-                          onTap: () => _openProfile(c.author.id),
-                          child: UserAvatar(
-                              user: c.author,
-                              api: widget.session.api,
-                              radius: 16),
-                        ),
-                        title: Text(c.author.displayName,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(c.text),
-                        isThreeLine: c.text.length > 40,
-                        trailing: c.canDelete
-                            ? IconButton(
-                                tooltip: 'Șterge comentariul',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () => _deleteComment(c),
-                              )
-                            : Text(timeAgo(c.createdAt),
-                                style: theme.textTheme.bodySmall),
-                      ),
-                ],
-              ),
-            ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
-                child: Row(
+        body: ReadableWidth(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 16),
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _input,
-                        maxLength: 1000,
-                        minLines: 1,
-                        maxLines: 4,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                            hintText: 'Scrie un comentariu…', counterText: ''),
-                      ),
+                    PostCard(
+                      post: _post,
+                      api: widget.session.api,
+                      loggedIn: widget.session.loggedIn,
+                      isMine: widget.session.user?.id == _post.author.id,
+                      onAction: _onAction,
                     ),
-                    IconButton(
-                      tooltip: 'Trimite',
-                      onPressed: _sending ? null : _send,
-                      icon: const Icon(Icons.send),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Text('Comentarii',
+                          style: theme.textTheme.titleMedium),
                     ),
+                    if (_error != null)
+                      ListTile(
+                        title: Text(_error!),
+                        trailing: TextButton(
+                            onPressed: _load, child: const Text('Reîncearcă')),
+                      )
+                    else if (_comments == null)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_comments!.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Niciun comentariu încă. Scrie tu primul!'),
+                      )
+                    else
+                      for (final c in _comments!)
+                        ListTile(
+                          leading: GestureDetector(
+                            onTap: () => _openProfile(c.author.id),
+                            child: UserAvatar(
+                                user: c.author,
+                                api: widget.session.api,
+                                radius: 16),
+                          ),
+                          title: Text(c.author.displayName,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: Text(c.text),
+                          isThreeLine: c.text.length > 40,
+                          trailing: c.canDelete
+                              ? IconButton(
+                                  tooltip: 'Șterge comentariul',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => _deleteComment(c),
+                                )
+                              : Text(timeAgo(c.createdAt),
+                                  style: theme.textTheme.bodySmall),
+                        ),
                   ],
                 ),
               ),
-            ),
-          ],
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _input,
+                          maxLength: 1000,
+                          minLines: 1,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                              hintText: 'Scrie un comentariu…',
+                              counterText: ''),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Trimite',
+                        onPressed: _sending ? null : _send,
+                        icon: const Icon(Icons.send),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

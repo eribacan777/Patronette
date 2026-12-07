@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'readable_width.dart';
 import '../data/profile_store.dart';
 import '../theme.dart';
 import 'admin_screen.dart';
@@ -198,32 +199,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
         ],
       ),
-      body: _error != null && p == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_error!, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                      onPressed: _load, child: const Text('Încearcă din nou')),
-                ]),
-              ),
-            )
-          : p == null
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(child: _header(context, p)),
-                      if (_tab == _Tab.posts)
-                        ..._postGrid(context)
-                      else
-                        ..._collectionGrid(context, p),
-                    ],
-                  ),
+      body: ReadableWidth(
+        child: _error != null && p == null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(_error!, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                        onPressed: _load,
+                        child: const Text('Încearcă din nou')),
+                  ]),
                 ),
+              )
+            : p == null
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(child: _header(context, p)),
+                        if (_tab == _Tab.posts)
+                          ..._postGrid(context)
+                        else
+                          ..._collectionGrid(context, p),
+                      ],
+                    ),
+                  ),
+      ),
     );
   }
 

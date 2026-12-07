@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'readable_width.dart';
 import '../data/profile_store.dart';
 import 'models.dart';
 import 'post_actions.dart';
@@ -151,46 +152,48 @@ class _CollectionScreenState extends State<CollectionScreen> {
             ),
         ],
       ),
-      body: _error != null && c == null
-          ? Center(
-              child: Padding(
-                  padding: const EdgeInsets.all(24), child: Text(_error!)))
-          : c == null
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: [
-                      ListTile(
-                        leading: Icon(
-                            c.isPublic ? Icons.public : Icons.lock_outline),
-                        title: Text('${c.itemCount} '
-                            '${c.itemCount == 1 ? 'postare salvată' : 'postări salvate'}'),
-                        subtitle: Text(c.isPublic
-                            ? 'Publică · colecția lui ${c.owner.displayName}'
-                            : 'Privată · o vezi doar tu'),
-                      ),
-                      if (_posts.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Text(
-                            'Colecția e goală. Apasă semnul de salvare de pe o '
-                            'postare ca s-o adaugi aici.',
-                            textAlign: TextAlign.center,
+      body: ReadableWidth(
+        child: _error != null && c == null
+            ? Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(24), child: Text(_error!)))
+            : c == null
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                              c.isPublic ? Icons.public : Icons.lock_outline),
+                          title: Text('${c.itemCount} '
+                              '${c.itemCount == 1 ? 'postare salvată' : 'postări salvate'}'),
+                          subtitle: Text(c.isPublic
+                              ? 'Publică · colecția lui ${c.owner.displayName}'
+                              : 'Privată · o vezi doar tu'),
+                        ),
+                        if (_posts.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(32),
+                            child: Text(
+                              'Colecția e goală. Apasă semnul de salvare de pe o '
+                              'postare ca s-o adaugi aici.',
+                              textAlign: TextAlign.center,
+                            ),
                           ),
-                        ),
-                      for (final post in _posts)
-                        PostCard(
-                          post: post,
-                          api: widget.session.api,
-                          loggedIn: widget.session.loggedIn,
-                          isMine: widget.session.user?.id == post.author.id,
-                          onAction: (a) => _onAction(post, a),
-                        ),
-                    ],
+                        for (final post in _posts)
+                          PostCard(
+                            post: post,
+                            api: widget.session.api,
+                            loggedIn: widget.session.loggedIn,
+                            isMine: widget.session.user?.id == post.author.id,
+                            onAction: (a) => _onAction(post, a),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+      ),
     );
   }
 }

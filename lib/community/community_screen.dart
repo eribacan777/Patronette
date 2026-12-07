@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'readable_width.dart';
 import '../data/profile_store.dart';
 import 'admin_screen.dart';
 import 'avatar.dart';
@@ -206,7 +207,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Postează'),
           ),
-          body: RefreshIndicator(onRefresh: _refresh, child: _body()),
+          body: ReadableWidth(
+              child: RefreshIndicator(onRefresh: _refresh, child: _body())),
         ),
       ),
     );

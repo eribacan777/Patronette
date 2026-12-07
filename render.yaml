@@ -28,3 +28,27 @@ services:
       # Patronette). Nu e secret: e ID-ul cu care Google semnează tokenurile.
       - key: GOOGLE_CLIENT_IDS
         value: 395548626613-o7q110b37mvm4somdl14ac6ircdgghjc.apps.googleusercontent.com
+
+  # Aplicația web (aceeași aplicație Flutter, în browser). Render descarcă
+  # Flutter la versiunea folosită în proiect și construiește site-ul static.
+  - type: web
+    name: patronette-web
+    runtime: static
+    buildCommand: >-
+      git clone --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$HOME/flutter" &&
+      "$HOME/flutter/bin/flutter" config --no-analytics &&
+      "$HOME/flutter/bin/flutter" build web --release --no-web-resources-cdn
+    staticPublishPath: build/web
+    autoDeploy: true
+    # Se reconstruiește doar când se schimbă aplicația, nu și serverul.
+    buildFilter:
+      paths:
+        - lib/**
+        - web/**
+        - assets/**
+        - pubspec.yaml
+        - pubspec.lock
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
